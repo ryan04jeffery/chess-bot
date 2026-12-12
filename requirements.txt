@@ -1,0 +1,7 @@
+torch
+numpy
+python-chess
+zstandard
+tensorboard
+matplotlib
+tqdm

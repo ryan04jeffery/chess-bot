@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+data/
+runs/
+*.pt
+*.onnx
+paper/*.aux
+paper/*.log
+paper/*.out
