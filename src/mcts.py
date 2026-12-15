@@ -104,6 +104,21 @@ def search(board: chess.Board, evaluator: Evaluator, simulations: int = 400):
     return best, root
 
 
+def pick_move(board: chess.Board, root: Node, rng, sample_plies: int = 20, keep: float = 0.5) -> chess.Move:
+    """Variety without playing worse.
+
+    For the first `sample_plies` half-moves (10 each), pick randomly among the moves searched at
+    least `keep` (50%) as much as the most-searched move, weighted by visits. After that, always
+    play the most-searched move.
+    """
+    ranked = sorted(root.children.items(), key=lambda kv: (kv[1].visits, kv[1].prior), reverse=True)
+    if board.ply() >= sample_plies:
+        return ranked[0][0]
+    top = ranked[0][1].visits
+    close = [(m, n.visits) for m, n in ranked if n.visits >= keep * top]
+    return rng.choices([m for m, _ in close], weights=[v for _, v in close])[0]
+
+
 def policy_move(board: chess.Board, evaluator: Evaluator) -> chess.Move:
     """No search: just the network's top choice (the 'gut feeling' bot)."""
     priors, _ = evaluator(board)

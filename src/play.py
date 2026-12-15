@@ -9,12 +9,13 @@ The game is saved to runs/my_games.pgn.
 
 import argparse
 import datetime
+import random
 from pathlib import Path
 
 import chess
 import chess.pgn
 
-from mcts import Evaluator, search
+from mcts import Evaluator, pick_move, search
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -32,6 +33,7 @@ def main():
     args = p.parse_args()
 
     ev = Evaluator()
+    rng = random.Random()
     board = chess.Board()
     you_white = not args.black
     print(f"You're {'White' if you_white else 'Black'}. Bot searches {args.sims} rounds per move.")
@@ -50,7 +52,8 @@ def main():
                 except ValueError:
                     print("  not a legal move, try again")
             continue
-        move, root = search(board, ev, args.sims)
+        _, root = search(board, ev, args.sims)
+        move = pick_move(board, root, rng)
         value = root.children[move].q()
         print(f"bot plays {board.san(move)}   (it thinks it's {value:+.2f} for itself, -1 to +1)")
         board.push(move)
