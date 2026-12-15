@@ -100,7 +100,7 @@ def search(board: chess.Board, evaluator: Evaluator, simulations: int = 400):
             n.value_sum += value
             n.visits += 1
 
-    best = max(root.children.items(), key=lambda kv: kv[1].visits)[0]
+    best = max(root.children.items(), key=lambda kv: (kv[1].visits, kv[1].prior))[0]  # ties: trust the policy
     return best, root
 
 

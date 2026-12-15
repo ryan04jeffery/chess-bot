@@ -61,7 +61,11 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--per-band", type=int, default=100)
     p.add_argument("--sims", type=int, default=400)
+    p.add_argument("--sweep", type=str, default=None,
+                   help="comma-separated simulation counts, e.g. 50,100,200; search only, no gut-feeling column")
     args = p.parse_args()
+    if args.sweep:
+        return sweep(args)
 
     ev = Evaluator()
     picked = sample_puzzles(args.per_band)
@@ -76,6 +80,32 @@ def main():
         print(f"{band[0]}-{band[1]:<9}{gut / n:>12.0%}{srch / n:>12.0%}   [{(time.time() - start) / 60:.1f} min]",
               flush=True)
     out = ROOT / "runs" / "run02-20M" / f"puzzles_{args.sims}.json"
+    out.write_text(json.dumps(results, indent=2))
+    print(f"saved {out}")
+
+
+def sweep(args):
+    """How does solving change with more search? Same puzzles for every simulation count."""
+    ev = Evaluator()
+    picked = sample_puzzles(args.per_band)
+    counts = [int(x) for x in args.sweep.split(",")]
+    results = {"per_band": args.per_band, "rows": []}
+    print("sims  seconds/move  " + "  ".join(f"{b[0]}-{b[1]}" for b in BANDS), flush=True)
+    for sims in counts:
+        start, moves, rates = time.time(), 0, []
+
+        def choose(b):
+            nonlocal moves
+            moves += 1
+            return search(b, ev, sims)[0]
+
+        for band in BANDS:
+            rows = picked[band]
+            rates.append(sum(solves(r, choose) for r in rows) / len(rows))
+        secs = (time.time() - start) / moves
+        results["rows"].append({"sims": sims, "seconds_per_move": secs, "solve_rates": rates})
+        print(f"{sims:<6}{secs:>10.2f}    " + "  ".join(f"{r:>8.0%}" for r in rates), flush=True)
+    out = ROOT / "runs" / "run02-20M" / "puzzles_sweep.json"
     out.write_text(json.dumps(results, indent=2))
     print(f"saved {out}")
 
