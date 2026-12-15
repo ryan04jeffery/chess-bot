@@ -79,4 +79,7 @@ def decode_board(planes: np.ndarray) -> chess.Board:
             rights += letter
     b.set_castling_fen(rights or "-")
     b.turn = chess.WHITE
+    ep = np.nonzero(planes[16])
+    if len(ep[0]):
+        b.ep_square = chess.square(int(ep[1][0]), int(ep[0][0]))
     return b
