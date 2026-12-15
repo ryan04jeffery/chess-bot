@@ -96,8 +96,14 @@ def main():
                   f"{args.a} score {a_score}/{games}   [{(time.time() - start) / 60:.1f} min]", flush=True)
 
     score = a_score / games
-    print(f"\n{args.a}: +{tally['win']} ={tally['draw']} -{tally['loss']}  score {score:.1%}  "
-          f"≈ {elo_difference(score):+.0f} Elo vs {args.b}")
+    if score in (0.0, 1.0):
+        # A clean sweep has no finite Elo estimate; report the 95% bound instead.
+        bound = 0.05 ** (1 / games)
+        gap = f"at least {elo_difference(bound):+.0f} Elo (95% confidence)" if score == 1 else \
+              f"at most {-elo_difference(bound):+.0f} Elo (95% confidence)"
+    else:
+        gap = f"≈ {elo_difference(score):+.0f} Elo"
+    print(f"\n{args.a}: +{tally['win']} ={tally['draw']} -{tally['loss']}  score {score:.1%}  {gap} vs {args.b}")
     print(f"games saved to {out}")
 
 
