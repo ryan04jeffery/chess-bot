@@ -65,7 +65,7 @@ h1, h2, h3, button, .home, .status { font-family: var(--heading); }
   align-items: center;
   max-width: 68rem;
   margin: 0 auto;
-  padding: 1rem 1.25rem;
+  padding: 0.75rem 1.25rem;
 }
 .home {
   color: var(--paper);
@@ -93,30 +93,33 @@ button.primary:hover { background: var(--oxblood-deep); }
 .link-button { border-color: transparent; padding-inline: 0.5rem; text-decoration: underline; text-underline-offset: 0.25em; }
 
 main {
-  max-width: 68rem;
+  max-width: 72rem;
   margin: 0 auto;
-  padding: 0 1.25rem 2rem;
+  padding: 0 1.25rem 1.25rem;
 }
 
 h1 {
-  font-size: clamp(1.75rem, 4vw, 2.6rem);
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  line-height: 1.15;
   font-weight: 600;
   letter-spacing: -0.015em;
-  margin: 0.5rem 0 1.5rem;
+  margin: 0;
 }
 
 .game {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 20rem;
-  gap: 2rem;
+  grid-template-columns: auto 21rem;
+  justify-content: center;
+  gap: 2.5rem;
   align-items: start;
 }
 
 .board-wrap {
   display: flex;
   gap: 0.6rem;
-  width: 100%;
-  max-width: min(40rem, calc(100vh - 12rem));
+  /* The whole board fits on screen: viewport height minus the top bar and some breathing room. */
+  width: min(calc(100vh - 5.5rem), calc(100vw - 25rem - 2.5rem));
+  max-width: 46rem;
 }
 .board { flex: 1; min-width: 0; }
 
@@ -137,7 +140,7 @@ h1 {
   transition: transform 500ms ease;
 }
 
-.panel { display: grid; gap: 1.5rem; }
+.panel { display: grid; gap: 1.25rem; align-content: start; }
 
 .status {
   font-size: 1.1rem;
@@ -195,12 +198,11 @@ h1 {
 .choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
 .foot {
-  max-width: 68rem;
-  margin: 0 auto;
-  padding: 1.5rem 1.25rem 2.5rem;
   border-top: 1px solid var(--line);
+  padding-top: 1rem;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
 }
 .foot p { margin: 0.25rem 0; }
 
@@ -240,9 +242,11 @@ dialog form:last-child { margin-top: 1.75rem; }
 .cm-chessboard .arrow-secondary .arrow-line { stroke: #3b3431; opacity: 0.45; }
 
 @media (max-width: 52rem) {
-  .game { grid-template-columns: 1fr; gap: 1.25rem; }
-  .board-wrap { max-width: none; }
-  h1 { margin-bottom: 1rem; }
+  /* On phones everything stacks, with the title above the board. */
+  .game { display: flex; flex-direction: column; gap: 1.25rem; }
+  .panel { display: contents; }
+  .panel h1 { order: -1; }
+  .board-wrap { width: 100%; max-width: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

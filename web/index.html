@@ -26,8 +26,6 @@
     </header>
 
     <main>
-      <h1>Can you beat my chess bot?</h1>
-
       <div class="game">
         <div class="board-wrap">
           <div class="eval" aria-hidden="true"><div class="eval-white" id="eval-white"></div></div>
@@ -35,6 +33,7 @@
         </div>
 
         <aside class="panel">
+          <h1>Can you beat my chess bot?</h1>
           <p id="status" class="status" role="status" aria-live="polite">Loading the bot…</p>
           <div class="progress" id="progress" hidden><div class="progress-fill" id="progress-fill"></div></div>
 
@@ -53,14 +52,14 @@
               <button type="button" data-color="random">Random</button>
             </div>
           </section>
+
+          <footer class="foot">
+            <p>The bot runs on your device. Nothing about your game is sent anywhere.</p>
+            <p>Pieces by Cburnett (CC BY-SA 3.0). Games from the Lichess open database (CC0).</p>
+          </footer>
         </aside>
       </div>
     </main>
-
-    <footer class="foot">
-      <p>The bot runs on your device. Nothing about your game is sent anywhere.</p>
-      <p>Pieces by Cburnett (CC BY-SA 3.0). Games from the Lichess open database (CC0).</p>
-    </footer>
 
     <dialog id="explainer" aria-labelledby="explainer-title">
       <form method="dialog" class="explainer-close"><button type="submit" aria-label="Close">×</button></form>
