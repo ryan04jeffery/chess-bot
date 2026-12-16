@@ -3,14 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npm run ort && vite",
-    "build": "npm run ort && vite build && rm -f dist/assets/ort-wasm-*.wasm",
+    "dev": "npm run assets && vite",
+    "build": "npm run assets && vite build && rm -f dist/assets/ort-wasm-*.wasm",
     "parity": "node engine/parity.test.js",
     "preview": "vite preview --port 4173",
-    "ort": "mkdir -p public/ort && rm -f public/ort/* && cp node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm public/ort/"
+    "ort": "mkdir -p public/ort && rm -f public/ort/* && cp node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm public/ort/",
+    "assets": "npm run ort && rm -rf public/cm && cp -R node_modules/cm-chessboard/assets public/cm && node scripts/fetch-fonts.mjs"
   },
   "dependencies": {
     "chess.js": "^1.4.0",
+    "cm-chessboard": "^8.15.8",
     "onnxruntime-web": "^1.31.1"
   },
   "devDependencies": {

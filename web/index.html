@@ -3,13 +3,110 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Can you beat my chess bot?</title>
-    <link rel="stylesheet" href="/src/bench.css" />
+    <title>Can you beat my chess bot? · Ryan Jeffery</title>
+    <meta name="description" content="Play a chess bot I trained on 22 million positions from strong players' games. It runs entirely in your browser." />
+    <link rel="canonical" href="https://chess.ryanjeffery.dev/" />
+    <meta property="og:title" content="Can you beat my chess bot?" />
+    <meta property="og:description" content="A neural network trained on 22 million positions, plus search. It runs in your browser." />
+    <meta property="og:url" content="https://chess.ryanjeffery.dev/" />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0a0909" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/GeneralSans-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/cm/chessboard.css" />
+    <link rel="stylesheet" href="/cm/extensions/markers/markers.css" />
+    <link rel="stylesheet" href="/cm/extensions/arrows/arrows.css" />
+    <link rel="stylesheet" href="/cm/extensions/promotion-dialog/promotion-dialog.css" />
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
+    <header class="top">
+      <a class="home" href="https://ryanjeffery.dev">Ryan Jeffery</a>
+      <button id="open-explainer" class="link-button" type="button">How it works</button>
+    </header>
+
     <main>
       <h1>Can you beat my chess bot?</h1>
-      <p>Coming soon.</p>
+
+      <div class="game">
+        <div class="board-wrap">
+          <div class="eval" aria-hidden="true"><div class="eval-white" id="eval-white"></div></div>
+          <div id="board" class="board"></div>
+        </div>
+
+        <aside class="panel">
+          <p id="status" class="status" role="status" aria-live="polite">Loading the bot…</p>
+          <div class="progress" id="progress" hidden><div class="progress-fill" id="progress-fill"></div></div>
+
+          <section class="thinking" aria-labelledby="thinking-title">
+            <h2 id="thinking-title">What the bot was thinking</h2>
+            <p class="eval-text" id="eval-text">It hasn't moved yet.</p>
+            <ol id="candidates" class="candidates"></ol>
+            <label class="toggle"><input type="checkbox" id="show-arrows" checked /> Show its top moves on the board</label>
+          </section>
+
+          <section class="new-game" aria-labelledby="new-game-title">
+            <h2 id="new-game-title">New game</h2>
+            <div class="choices" role="group" aria-label="Play as">
+              <button type="button" data-color="w">Play White</button>
+              <button type="button" data-color="b">Play Black</button>
+              <button type="button" data-color="random">Random</button>
+            </div>
+          </section>
+        </aside>
+      </div>
     </main>
+
+    <footer class="foot">
+      <p>The bot runs on your device. Nothing about your game is sent anywhere.</p>
+      <p>Pieces by Cburnett (CC BY-SA 3.0). Games from the Lichess open database (CC0).</p>
+    </footer>
+
+    <dialog id="explainer" aria-labelledby="explainer-title">
+      <form method="dialog" class="explainer-close"><button type="submit" aria-label="Close">×</button></form>
+      <h2 id="explainer-title">How this bot works</h2>
+      <p class="lede">No chess knowledge was programmed in. It learned by studying strong players, then
+        it thinks a few moves ahead before it plays. Here's the whole thing in plain terms.</p>
+
+      <h3>1. It studied strong players</h3>
+      <p>I took one month of games from Lichess, an online chess site, and kept only the ones where
+        both players were rated 2000 or higher: about 300,000 games, or 22 million positions. For
+        each position, the bot was shown the board and asked to guess two things: what move the
+        strong player made, and who went on to win.</p>
+
+      <h3>2. It looks at the board like a picture</h3>
+      <p>The bot is a neural network of the kind used to recognize images. It slides a small window
+        across the board looking for patterns, like a pawn chain or a piece that's under attack, and
+        builds bigger ideas out of smaller ones.</p>
+
+      <h3>3. Practice, then a fresh exam</h3>
+      <p>Training means guessing, checking the real answer and adjusting slightly, over 20 million
+        positions. I kept 5% of the games hidden from it, like a fresh exam, to check it was really
+        learning chess and not memorizing. On positions it had never seen, its first choice matches
+        the strong player's move about half the time.</p>
+
+      <h3>4. It thinks ahead</h3>
+      <p>On its own, the network plays on gut feeling. So before every move it explores about 400
+        "if I go here, they go there" positions, focusing on moves that look promising but still
+        checking odd ones, like a sacrifice. Thinking ahead took it from reliably solving puzzles rated
+        around 1200 to puzzles rated around 2400.</p>
+
+      <h3>5. How strong is it?</h3>
+      <p>I played it against the chess engine Stockfish set to six strength levels, 180 games in all.
+        It comes out around 2,350 on Stockfish's rating scale. That scale is measured against other
+        engines, not people, so treat it as a rough guide. For reference, I'm about 950.</p>
+
+      <h3>6. It runs on your device</h3>
+      <p>The whole bot downloads into your browser and does its thinking there. On a phone, each move
+        takes a few seconds.</p>
+
+      <h3>How it was made</h3>
+      <p>I directed the project and made the decisions; the code was written with AI coding tools.
+        Every step, from the data to the rating test, is documented in my notes.</p>
+
+      <form method="dialog"><button type="submit" class="primary">Play</button></form>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>

@@ -43,7 +43,7 @@ function expand(node, { moves, priors }) {
   node.children = moves.map((m, i) => new Node(priors[i], m));
 }
 
-export async function search(pos, evaluate, simulations = 400) {
+export async function search(pos, evaluate, simulations = 400, onProgress = null) {
   const root = new Node(1);
   expand(root, await evaluate(pos));
   root.visits = 1;
@@ -87,6 +87,7 @@ export async function search(pos, evaluate, simulations = 400) {
       path[i].visits++;
     }
     for (let i = 0; i < pushed; i++) pos.undo();
+    if (onProgress && (s + 1) % 20 === 0) onProgress(s + 1);
   }
 
   const best = root.children.reduce((a, b) =>
