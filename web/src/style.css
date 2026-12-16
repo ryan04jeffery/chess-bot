@@ -164,6 +164,9 @@ h1 {
   transition: transform 150ms linear;
 }
 
+.game-over { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: -0.25rem; }
+.game-over[hidden] { display: none; }
+
 .panel h2 {
   font-size: 0.8rem;
   font-weight: 600;

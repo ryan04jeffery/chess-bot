@@ -157,7 +157,8 @@ function finished() {
   else if (game.isThreefoldRepetition()) text = "Draw by repetition.";
   else if (game.isInsufficientMaterial()) text = "Draw: not enough pieces left to checkmate.";
   else text = "Draw by the 50-move rule.";
-  setStatus(`${text} Start a new game below.`);
+  setStatus(text);
+  $("game-over").hidden = false;
   return true;
 }
 
@@ -213,6 +214,7 @@ function drawArrows() {
 
 function newGame(color) {
   playerColor = color === "random" ? (Math.random() < 0.5 ? "w" : "b") : color;
+  $("game-over").hidden = true;
   thinkId++; // ignore any answer still coming for the old game
   botThinking = false;
   game = new Chess();
@@ -242,6 +244,8 @@ function newGame(color) {
 
 document.querySelectorAll("[data-color]").forEach((b) => b.addEventListener("click", () => newGame(b.dataset.color)));
 $("show-arrows").addEventListener("change", drawArrows);
+$("play-again").addEventListener("click", () => newGame(playerColor));
+$("switch-sides").addEventListener("click", () => newGame(playerColor === "w" ? "b" : "w"));
 
 const explainer = $("explainer");
 $("open-explainer").addEventListener("click", () => explainer.showModal());
