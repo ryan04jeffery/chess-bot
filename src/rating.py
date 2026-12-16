@@ -62,6 +62,7 @@ def main():
     p.add_argument("--pairs", type=int, default=15)
     p.add_argument("--sims", type=int, default=400)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--tag", default="", help="suffix for the output files, so runs don't overwrite each other")
     args = p.parse_args()
 
     ev = Evaluator()
@@ -69,7 +70,7 @@ def main():
     rng = random.Random(args.seed)
     engine = chess.engine.SimpleEngine.popen_uci("stockfish")
     engine.configure({"Threads": 1, "Hash": 64})
-    name = f"vs_stockfish_{args.sims}"
+    name = f"vs_stockfish_{args.sims}{args.tag}"
     pgn_path = ROOT / "runs" / "run02-20M" / f"{name}.pgn"
     pgn_path.unlink(missing_ok=True)
     results, start = [], time.time()
