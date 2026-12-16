@@ -9,3 +9,8 @@ runs/
 paper/*.aux
 paper/*.log
 paper/*.out
+
+# Private: Ryan's notes and the paper live only on his Mac (notebook/ is its own private git repo)
+notebook/
+CLAUDE.md
+paper/
