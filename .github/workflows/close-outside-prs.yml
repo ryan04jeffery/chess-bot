@@ -1,0 +1,24 @@
+name: Close outside pull requests
+
+# This is a personal project that doesn't take contributions. Any pull request not opened by the
+# owner is closed straight away. The PR's code is never checked out or run.
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  close:
+    if: github.event.pull_request.user.login != github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Close the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr close "$PR" --repo "$GITHUB_REPOSITORY" --comment \
+            "Thanks for the interest, but this is a personal project and doesn't accept contributions. You're welcome to fork it."

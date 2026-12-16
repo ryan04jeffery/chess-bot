@@ -1,0 +1,66 @@
+# Builds the site and publishes it to the server on every push to main.
+#
+# The upload goes over SSH as `chess-deploy`, a user that can only write to
+# /srv/www/chess.ryanjeffery.dev: its key is locked to rrsync into that folder (no shell).
+# Caddy serves the folder as it changes. Secrets: DEPLOY_KEY (private key), DEPLOY_KNOWN_HOSTS.
+# Workflows started from forks never get these secrets.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.repository_owner == 'ryan04jeffery'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://chess.ryanjeffery.dev
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+
+      - name: Download the trained model
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download model-v1 --repo "$GITHUB_REPOSITORY" --pattern model-fp16.onnx --dir public/model
+
+      # Never ship a browser bot that disagrees with the one that was measured.
+      - run: npm run parity
+      - run: npm run build
+
+      - name: Upload to the server
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # --delay-updates swaps files in at the end, so visitors never see a half-copied site.
+          rsync -az --delete --delay-updates \
+            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+            dist/ chess-deploy@142.93.153.125:/
+
+      - name: Check the live site
+        run: curl --fail --silent --show-error --retry 3 --retry-delay 5 -o /dev/null https://chess.ryanjeffery.dev/

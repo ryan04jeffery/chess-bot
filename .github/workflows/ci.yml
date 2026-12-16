@@ -1,0 +1,45 @@
+# Checks on every push to main:
+#  - python: the board/move encoding round-trips correctly
+#  - web: the JavaScript bot gives the same answers as the Python bot (parity test), and the site builds
+name: CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy==2.5.5 chess==1.11.2
+      - run: python tests/test_encoding.py
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Download the trained model (a release asset, too big for the repo)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download model-v1 --repo "$GITHUB_REPOSITORY" --pattern model-fp16.onnx --dir public/model
+      - run: npm run parity
+      - run: npm run build

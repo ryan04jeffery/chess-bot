@@ -41,3 +41,9 @@ console.log(`max probability diff:   ${maxPriorDiff.toFixed(5)}`);
 console.log(`max value diff:         ${maxValueDiff.toFixed(5)}`);
 console.log(`same move after search: ${sameBest}/${n}  (${sims} rounds, ${(searchMs / n / 1000).toFixed(2)} s per move, 1 thread)`);
 mismatches.slice(0, 10).forEach((m) => console.log("  " + m));
+
+// Fail CI if the browser bot drifts from the Python one. A couple of different moves are allowed:
+// half-precision weights can flip an exact tie (e.g. two different checkmates with equal visits).
+const ok = encodingOk === n && maxPriorDiff < 0.01 && maxValueDiff < 0.01 && sameBest >= n - 2;
+console.log(ok ? "PARITY OK" : "PARITY FAILED");
+process.exit(ok ? 0 : 1);

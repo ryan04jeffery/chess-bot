@@ -1,7 +1,11 @@
-torch
-numpy
-python-chess
-zstandard
-tensorboard
-matplotlib
-tqdm
+# Python 3.12. Versions used for every result in this repo.
+torch==2.15.0
+numpy==2.5.5
+chess==1.11.2
+zstandard==0.26.0
+tensorboard==2.22.0
+matplotlib==3.11.2
+tqdm==4.70.1
+onnx==1.23.2
+onnxruntime==1.32.0
+onnxscript==0.7.2
