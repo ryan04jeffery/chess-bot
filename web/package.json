@@ -1,0 +1,12 @@
+{
+  "name": "chess-bot-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "parity": "node engine/parity.test.js"
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "onnxruntime-web": "^1.31.1"
+  }
+}
