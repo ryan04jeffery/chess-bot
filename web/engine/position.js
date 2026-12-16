@@ -33,7 +33,13 @@ export class Position {
     return this.game
       .moves({ verbose: true })
       .filter((m) => !m.promotion || m.promotion === "q")
-      .map((m) => ({ from: m.from, to: m.to, promotion: m.promotion, uci: m.from + m.to + (m.promotion || "") }));
+      .map((m) => ({
+        from: m.from,
+        to: m.to,
+        promotion: m.promotion,
+        uci: m.from + m.to + (m.promotion || ""),
+        mate: m.san.endsWith("#"), // chess.js marks checkmating moves in their notation
+      }));
   }
 
   push(move) {

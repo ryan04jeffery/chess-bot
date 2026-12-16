@@ -39,8 +39,10 @@ function terminalValue(pos, windowStart) {
   return null;
 }
 
+// Same rule as mate_first in Python: if a move checkmates right now, it gets all the prior.
 function expand(node, { moves, priors }) {
-  node.children = moves.map((m, i) => new Node(priors[i], m));
+  const mates = moves.filter((m) => m.mate).length;
+  node.children = moves.map((m, i) => new Node(mates ? (m.mate ? 1 / mates : 0) : priors[i], m));
 }
 
 export async function search(pos, evaluate, simulations = 400, onProgress = null) {
