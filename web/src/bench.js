@@ -40,7 +40,6 @@ runBtn.addEventListener("click", async () => {
   const multi = Math.min(4, cores);
   const modes = [["wasm", 1, "CPU, 1 core"]];
   if (self.crossOriginIsolated && multi > 1) modes.push(["wasm", multi, `CPU, ${multi} cores`]);
-  if (navigator.gpu) modes.push(["webgpu", 1, "Graphics chip (WebGPU)"]);
 
   const lines = [
     `device: ${navigator.userAgent}`,

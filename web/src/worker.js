@@ -1,5 +1,5 @@
 // Runs the bot off the main page, so the page never freezes while it thinks.
-import * as ort from "onnxruntime-web/webgpu";
+import * as ort from "onnxruntime-web/wasm"; // CPU-only (WebAssembly) build: about half the size of the WebGPU one
 import { encodeBoard } from "../engine/encoding.js";
 import { makeEvaluator, search } from "../engine/mcts.js";
 import { Position } from "../engine/position.js";
@@ -16,7 +16,10 @@ self.onmessage = async ({ data }) => {
     const { backend, threads, rounds } = data;
     ort.env.wasm.numThreads = threads;
     const t0 = performance.now();
-    const session = await ort.InferenceSession.create("/model/model-fp16.onnx", { executionProviders: [backend] });
+    const session = await ort.InferenceSession.create("/model/model-fp16.onnx", {
+      executionProviders: [backend],
+      enableCpuMemArena: false, // phones have little memory to spare
+    });
     const loadMs = performance.now() - t0;
     const evaluate = makeEvaluator(ort, session);
     const pos = new Position(BENCH_MOVES);
