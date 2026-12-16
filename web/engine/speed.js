@@ -5,7 +5,7 @@ import * as ort from "onnxruntime-web";
 import { encodeBoard } from "./encoding.js";
 import { Position } from "./position.js";
 
-const modelFile = process.argv[2] || "model/model-fp16.onnx";
+const modelFile = process.argv[2] || "public/model/model-fp16.onnx";
 const pos = new Position(["e2e4", "c7c5", "g1f3"]);
 for (const threads of [1, 4]) {
   ort.env.wasm.numThreads = threads;

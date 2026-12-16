@@ -1,6 +1,6 @@
 """Export the trained network to ONNX (for the browser) and check it gives the same answers.
 
-Writes web/model/model-fp32.onnx and model-fp16.onnx (weights stored at half precision).
+Writes runs/onnx/model-{fp32,fp16,int8}.onnx and copies fp16 (the website's) to web/public/model/.
 Then runs PyTorch and ONNX Runtime on the same validation positions and compares:
   - the largest difference in any output number
   - how often the top move agrees
@@ -23,7 +23,8 @@ from model import ChessNet
 from train import load_split, to_tensors
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "web" / "model"
+OUT = ROOT / "runs" / "onnx"  # all versions; the one the website uses is copied to WEB
+WEB = ROOT / "web" / "public" / "model" / "model-fp16.onnx"
 
 
 def export(model_path: Path) -> Path:
@@ -128,4 +129,6 @@ if __name__ == "__main__":
     fp32 = export(Path(args.model))
     fp16 = to_fp16_weights(fp32)
     int8 = to_int8_weights(fp32)
+    WEB.parent.mkdir(parents=True, exist_ok=True)
+    WEB.write_bytes(fp16.read_bytes())
     compare(Path(args.model), [fp32, fp16, int8])

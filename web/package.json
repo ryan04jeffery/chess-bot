@@ -3,10 +3,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "parity": "node engine/parity.test.js"
+    "dev": "npm run ort && vite",
+    "build": "npm run ort && vite build && rm -f dist/assets/ort-wasm-*.wasm",
+    "parity": "node engine/parity.test.js",
+    "preview": "vite preview --port 4173",
+    "ort": "mkdir -p public/ort && cp node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.mjs node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.wasm public/ort/"
   },
   "dependencies": {
     "chess.js": "^1.4.0",
     "onnxruntime-web": "^1.31.1"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
   }
 }

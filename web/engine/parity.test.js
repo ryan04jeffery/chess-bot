@@ -1,13 +1,13 @@
 // Does the JavaScript bot give the same answers as the Python bot?
 // Uses the reference answers in parity.json (made by src/parity_vectors.py).
-//   node engine/parity.test.js [model file]
+//   node engine/parity.test.js [model file]  (full-size versions are in ../runs/onnx/)
 import { readFileSync } from "node:fs";
 import * as ort from "onnxruntime-web";
 import { encodeBoard } from "./encoding.js";
 import { makeEvaluator, search } from "./mcts.js";
 import { Position } from "./position.js";
 
-const modelFile = process.argv[2] || "model/model-fp16.onnx";
+const modelFile = process.argv[2] || "public/model/model-fp16.onnx";
 const { sims, vectors } = JSON.parse(readFileSync(new URL("./parity.json", import.meta.url)));
 ort.env.wasm.numThreads = 1;
 const session = await ort.InferenceSession.create(readFileSync(modelFile));

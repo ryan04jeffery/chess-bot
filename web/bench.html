@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Chess bot speed test</title>
+    <link rel="stylesheet" href="/src/bench.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Chess bot speed test</h1>
+      <p>This runs the bot on your device and measures how fast it thinks. It downloads about 25 MB
+        and takes up to a minute. Keep this tab open until it finishes.</p>
+      <button id="run" type="button">Start test</button>
+      <p id="status" role="status"></p>
+      <table id="results" hidden>
+        <thead><tr><th>Mode</th><th>Per position</th><th>200 rounds</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div id="summary" hidden>
+        <h2>Send this back</h2>
+        <pre id="summary-text"></pre>
+        <button id="copy" type="button">Copy</button>
+      </div>
+    </main>
+    <script type="module" src="/src/bench.js"></script>
+  </body>
+</html>
