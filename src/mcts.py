@@ -88,11 +88,15 @@ def mate_first(board: chess.Board, priors: dict) -> dict:
     return {m: (1.0 / len(mates) if m in mates else 0.0) for m in priors}
 
 
-def search(board: chess.Board, evaluator: Evaluator, simulations: int = 400):
-    """Returns (best move, root node) after `simulations` rounds of search."""
+def search(board: chess.Board, evaluator: Evaluator, simulations: int = 400, mate_rule: bool = True):
+    """Returns (best move, root node) after `simulations` rounds of search.
+
+    mate_rule=False turns off `mate_first` (only for measuring what the fix changed).
+    """
+    mates = mate_first if mate_rule else (lambda _b, pr: pr)
     root = Node(1.0)
     priors, _ = evaluator(board)
-    root.children = {m: Node(p) for m, p in mate_first(board, priors).items()}
+    root.children = {m: Node(p) for m, p in mates(board, priors).items()}
     root.visits = 1
 
     for _ in range(simulations):
@@ -112,7 +116,7 @@ def search(board: chess.Board, evaluator: Evaluator, simulations: int = 400):
         value = terminal_value(b)
         if value is None:
             priors, value = evaluator(b)
-            node.children = {m: Node(p) for m, p in mate_first(b, priors).items()}
+            node.children = {m: Node(p) for m, p in mates(b, priors).items()}
 
         # 3. BACKUP: the leaf node's move was made by the *other* player, so start with -value.
         for n in reversed(path):

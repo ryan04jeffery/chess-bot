@@ -1,6 +1,9 @@
 """Play full games between two players and save them as PGN.
 
-Players: "gut" (network only) or "search:N" (MCTS with N rounds).
+Players: "gut" (network only), "search:N" (MCTS with N rounds), or, to measure what each part of
+the bot is worth (an ablation): "novalue:N" (search, but every position scored as even),
+"nopolicy:N" (search, but every legal move equally likely), "nomate:N" (search without the
+mate-in-one rule).
 Both bots are deterministic, so every game would be identical. To get different games, each pair of
 games starts from an opening made of 4 random-but-plausible moves (sampled from the network's
 policy), played once with each bot as White.
@@ -10,6 +13,7 @@ policy), played once with each bot as White.
 
 import argparse
 import datetime
+import json
 import math
 import random
 import time
@@ -24,12 +28,40 @@ ROOT = Path(__file__).resolve().parent.parent
 MAX_PLIES = 400  # adjudicate as a draw after 200 moves each
 
 
+class NoValue:
+    """The network's move probabilities, but every position is scored as even (0)."""
+
+    def __init__(self, ev):
+        self.ev = ev
+
+    def __call__(self, board):
+        return self.ev(board)[0], 0.0
+
+
+class NoPolicy:
+    """The network's position score, but every legal move gets the same probability."""
+
+    def __init__(self, ev):
+        self.ev = ev
+
+    def __call__(self, board):
+        priors, value = self.ev(board)
+        return {m: 1 / len(priors) for m in priors}, value
+
+
 def make_player(spec: str, ev: Evaluator):
     if spec == "gut":
         return lambda b: policy_move(b, ev)
-    if spec.startswith("search:"):
-        n = int(spec.split(":")[1])
+    kind, n = spec.split(":")
+    n = int(n)
+    if kind == "search":
         return lambda b: search(b, ev, n)[0]
+    if kind == "novalue":
+        return lambda b: search(b, NoValue(ev), n)[0]
+    if kind == "nopolicy":
+        return lambda b: search(b, NoPolicy(ev), n)[0]
+    if kind == "nomate":
+        return lambda b: search(b, ev, n, mate_rule=False)[0]
     raise ValueError(spec)
 
 
@@ -105,6 +137,8 @@ def main():
         gap = f"≈ {elo_difference(score):+.0f} Elo"
     print(f"\n{args.a}: +{tally['win']} ={tally['draw']} -{tally['loss']}  score {score:.1%}  {gap} vs {args.b}")
     print(f"games saved to {out}")
+    out.with_suffix(".json").write_text(json.dumps(
+        {"a": args.a, "b": args.b, "games": games, "score": score, **tally, "elo": gap}, indent=2))
 
 
 if __name__ == "__main__":

@@ -42,7 +42,7 @@ def fit_rating(results):
     return r, 1.96 / math.sqrt(info)
 
 
-def play_game(bot, engine, elo, bot_white, opening):
+def play_game(bot, engine, elo, bot_white, opening, seconds=STOCKFISH_SECONDS):
     board = chess.Board()
     for m in opening:
         board.push(m)
@@ -51,7 +51,7 @@ def play_game(bot, engine, elo, bot_white, opening):
         if (board.turn == chess.WHITE) == bot_white:
             board.push(bot(board))
         else:
-            board.push(engine.play(board, chess.engine.Limit(time=STOCKFISH_SECONDS)).move)
+            board.push(engine.play(board, chess.engine.Limit(time=seconds)).move)
     result = board.result(claim_draw=True) if board.is_game_over(claim_draw=True) else "1/2-1/2"
     return board, result
 
@@ -62,6 +62,9 @@ def main():
     p.add_argument("--pairs", type=int, default=15)
     p.add_argument("--sims", type=int, default=400)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--start-pair", type=int, default=0,
+                   help="skip the first N pairs (their openings are still drawn, so later pairs match a full run)")
+    p.add_argument("--sf-seconds", type=float, default=STOCKFISH_SECONDS, help="Stockfish thinking time per move")
     p.add_argument("--tag", default="", help="suffix for the output files, so runs don't overwrite each other")
     args = p.parse_args()
 
@@ -79,8 +82,10 @@ def main():
         points, tally = 0.0, [0, 0, 0]
         for pair in range(args.pairs):
             opening = random_opening(ev, rng)
+            if pair < args.start_pair:
+                continue
             for bot_white in (True, False):
-                board, result = play_game(bot, engine, elo, bot_white, opening)
+                board, result = play_game(bot, engine, elo, bot_white, opening, args.sf_seconds)
                 score = {"1-0": 1.0, "0-1": 0.0, "1/2-1/2": 0.5}[result]
                 score = score if bot_white else 1 - score
                 points += score
@@ -92,7 +97,7 @@ def main():
                                     Result=result)
                 with open(pgn_path, "a") as f:
                     print(game, file=f, end="\n\n")
-        games = 2 * args.pairs
+        games = 2 * (args.pairs - args.start_pair)
         results.append((elo, games, points))
         print(f"Stockfish {elo}: +{tally[0]} ={tally[1]} -{tally[2]}  score {points / games:.0%}   "
               f"[{(time.time() - start) / 60:.0f} min]", flush=True)
@@ -101,7 +106,7 @@ def main():
     rating, margin = fit_rating(results)
     print(f"\nestimated rating: {rating:.0f} ± {margin:.0f} (95%, on Stockfish's UCI_Elo scale)")
     out = ROOT / "runs" / "run02-20M" / f"{name}.json"
-    out.write_text(json.dumps({"sims": args.sims, "stockfish_seconds": STOCKFISH_SECONDS,
+    out.write_text(json.dumps({"sims": args.sims, "stockfish_seconds": args.sf_seconds,
                                "results": results, "rating": rating, "margin": margin}, indent=2))
 
 
